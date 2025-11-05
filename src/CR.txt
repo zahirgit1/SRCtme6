@@ -1,0 +1,97 @@
+Question 1 : 
+-Etape1: Ajout de tout les declarations de classe Attributs et
+leur methodes vides avec le corp vide:
+j'ai rempli au minimum les constructeur pour pas avoir des erreurs de compilation 
+-Etape2: Implementation de classe:
+>>j'ai commence par les accessesseurs (les plus simples) puis au modificateurs simple(sans dependences de donnes)
+>>j'ai fini tout les modificateurs en tenant compte de toutes les classe (plus complexe)
+>>Constructeur : ajout de la fonction add de cell pour les terms,nets et instances
+>>Term : pour les accessesseurs j'ai applique le static cast pour le void*owner
+>>constructeur Term : creation de term extern et intern (intern pour instance extern pour Cell utilisation de static cast pour le type)
+>>Constructeur Instance : duplicata de terms de la cell owner (utilisatation du constructeur Intern term )
+>>Destructeur Instance : delete pour tout les term duplique et remove de la cell owner
+>>Destructeur Term : remove du owner (static cast pour decide le type du owner qui depend du type du term )et detacher du Node
+>>Destructeur Net : remove du Owner cell et deconneter les term en mettant le id = NULL (fonction remove du net)
+>>Verification de compilation et ajout de delete des Cells a la fin pour pas avoir de fuite memoire
+>>Creation de Toxml en utilisant les accesseurs et les Fonctions toString de term
+>>a la compilation on a :
+Construction du modele <and2>.
+<?xml version="1.0"?>
+<cell name="and2">
+  <terms>
+    <term name="i0" direction="In"/>
+    <term name="i1" direction="In"/>
+    <term name="q" direction="Out"/>
+  </terms>
+  <instances>
+  </instances>
+  <nets>
+  </nets>
+</cell>
+
+Construction du modele <or2>.
+<?xml version="1.0"?>
+<cell name="or2">
+  <terms>
+    <term name="i0" direction="In"/>
+    <term name="i1" direction="In"/>
+    <term name="q" direction="Out"/>
+  </terms>
+  <instances>
+  </instances>
+  <nets>
+  </nets>
+</cell>
+
+Construction du modele <xor2>.
+<?xml version="1.0"?>
+<cell name="xor2">
+  <terms>
+    <term name="i0" direction="In"/>
+    <term name="i1" direction="In"/>
+    <term name="q" direction="Out"/>
+  </terms>
+  <instances>
+  </instances>
+  <nets>
+  </nets>
+</cell>
+
+Construction du modele <halfadder>.
+<?xml version="1.0"?>
+<cell name="halfadder">
+  <terms>
+    <term name="a" direction="In"/>
+    <term name="b" direction="In"/>
+    <term name="sout" direction="Out"/>
+    <term name="cout" direction="Out"/>
+  </terms>
+  <instances>
+    <instance name="xor2_1" mastercell="xor2" x="0" y="0"/>
+    <instance name="and2_1" mastercell="and2" x="0" y="0"/>
+  </instances>
+  <nets>
+    <net name="a" type="External"/>
+      <node term="a" id="0" x="0" y="0"/>
+      <node term="i0" instance="xor2_1" id="1" x="0" y="0"/>
+      <node term="i0" instance="and2_1" id="2" x="0" y="0"/>
+    </net>
+    <net name="b" type="External"/>
+      <node term="b" id="0" x="0" y="0"/>
+      <node term="i1" instance="xor2_1" id="1" x="0" y="0"/>
+      <node term="i1" instance="and2_1" id="2" x="0" y="0"/>
+    </net>
+    <net name="sout" type="External"/>
+      <node term="sout" id="0" x="0" y="0"/>
+      <node term="q" instance="xor2_1" id="1" x="0" y="0"/>
+    </net>
+    <net name="cout" type="External"/>
+      <node term="cout" id="0" x="0" y="0"/>
+      <node term="q" instance="and2_1" id="1" x="0" y="0"/>
+    </net>
+  </nets>
+</cell>
+Valid !
+>> description du FULLADDER complete : voir Main.cpp line 63 to 97
+>> verification de leaks de memoire avec valgrind : ==55966== All heap blocks were freed -- no leaks are possible
+Tout est bon !

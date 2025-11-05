@@ -1,0 +1,88 @@
+
+#include "Term.h"
+#include "Net.h"
+#include "Cell.h"
+#include "Instance.h"
+
+using namespace Netlist;
+
+Term::Term(Cell* cell, const std::string& name, Direction dir)
+  : owner_(cell)
+  , name_(name)
+  , direction_(dir)
+  , type_(External)   
+  , net_(NULL)
+  , node_(this)       
+{
+  cell->add(this);
+}
+Term::Term(Instance* instance, const Term* modelTerm)
+  : owner_(instance)
+  , name_( modelTerm ? modelTerm->getName() : std::string() )
+  , direction_( modelTerm ? modelTerm->getDirection() : Unknown )
+  , type_(Internal)   
+  , net_(NULL)
+  , node_(this)       
+{
+
+  instance->add(this);
+}
+  Term::~Term () {
+    if (getNet()) {
+      net_=NULL;
+    }
+    this->isExternal() ? ((Cell*)owner_)->remove(this) : ((Instance*)owner_)->remove(this);
+
+  }
+
+  std::string  Term::toString    ( Type type ) {  
+    switch (type) {
+      case Term::Internal: return "Internal";
+      case Term::External: return "External";
+      default: return "Unknown";
+    } 
+}
+ 
+  std::string  Term::toString    ( Term::Direction dir ) { 
+      switch (dir) {
+        case Term::In: return "In";
+        case Term::Out: return "Out";
+        case Term::Inout: return "Inout";
+        case Term::Tristate: return "Tristate";
+        case Term::Transcv: return "Transcv";
+        case Term::Unknown: return "Unknown";
+        default: return "Unknown";
+} 
+}
+
+Term::Direction Term::toDirection(std::string str) {
+    if (str == "In") return Term::In;
+    if (str == "Out") return Term::Out;
+    if (str == "Inout") return Term::Inout;
+    if (str == "Tristate") return Term::Tristate;
+    if (str == "Transcv") return Term::Transcv;
+    return Term::Unknown;
+}
+
+  Cell* Term::getOwnerCell () const {
+    if ( type_ == Internal ) {
+      Instance* inst = static_cast<Instance*>(owner_);
+      return inst ? inst->getCell() : NULL;
+    }
+    if ( type_ == External ) {
+      return static_cast<Cell*>(owner_);
+    }
+    return NULL;
+  }
+
+  void  Term::setNet       ( Net* net ) {net->add(&node_);net_ = net;}
+
+  void  Term::setNet       ( const std::string& name ) {this->getOwnerCell()->getNet(name)->add(&node_);net_ = this->getOwnerCell()->getNet(name);}
+
+
+  void  Term::setPosition  ( const Point& point ) { node_.setPosition(point); }
+
+  void  Term::setPosition  ( int x, int y ) {node_.setPosition(Point(x,y)); }
+
+
+
