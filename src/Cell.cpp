@@ -5,7 +5,7 @@
 #include  "Term.h"
 #include  "Net.h"
 #include  "Instance.h"
-
+#include  <libxml/xmlreader.h>
 
 namespace Netlist {
 

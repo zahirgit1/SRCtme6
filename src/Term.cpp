@@ -3,6 +3,7 @@
 #include "Net.h"
 #include "Cell.h"
 #include "Instance.h"
+#include  <libxml/xmlreader.h>
 
 using namespace Netlist;
 

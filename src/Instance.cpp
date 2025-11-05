@@ -4,6 +4,7 @@
 #include "Cell.h"
 #include "Term.h"
 #include <cstdlib>
+#include  <libxml/xmlreader.h>
 namespace Netlist{
 using namespace std;
   Instance::Instance ( Cell* owner, Cell* model, const std::string& name ):
