@@ -7,7 +7,7 @@
 #include <vector>
 #include "Indentation.h"
 #include "Point.h"
-
+#include "XmlUtil.h"
 
 namespace Netlist {
 
@@ -18,6 +18,7 @@ namespace Netlist {
   class Node {
     public:
       static const size_t  noid;
+      static bool fromXml ( Net* net , xmlTextReaderPtr reader );
     public:
                       Node        ( Term*, size_t id=noid );
                      ~Node        ();

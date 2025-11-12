@@ -6,7 +6,7 @@
 #include <vector>
 #include "Indentation.h"
 #include "Point.h"
-
+#include  <libxml/xmlreader.h>
 
 namespace Netlist {
 
@@ -26,8 +26,10 @@ namespace Netlist {
       const std::vector<Term*>& getTerms      () const;
       Term*                     getTerm       ( const std::string& ) const;
       Point                     getPosition   () const;
+      
 
       bool  connect       ( const std::string&, Net* );
+      static Instance*              fromXml      ( Cell* , xmlTextReaderPtr );
       void  add           ( Term* );
       void  remove        ( Term* );
       void  setPosition   ( const Point& );

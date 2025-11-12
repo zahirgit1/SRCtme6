@@ -4,8 +4,9 @@
 #include "Cell.h"
 #include "Instance.h"
 #include  <libxml/xmlreader.h>
-
+#include "XmlUtil.h"
 using namespace Netlist;
+using namespace std;
 
 Term::Term(Cell* cell, const std::string& name, Direction dir)
   : owner_(cell)
@@ -65,7 +66,7 @@ Term::Direction Term::toDirection(std::string str) {
     return Term::Unknown;
 }
 
-  Cell* Term::getOwnerCell () const {
+Cell* Term::getOwnerCell () const {
     if ( type_ == Internal ) {
       Instance* inst = static_cast<Instance*>(owner_);
       return inst ? inst->getCell() : NULL;
@@ -80,10 +81,28 @@ Term::Direction Term::toDirection(std::string str) {
 
   void  Term::setNet       ( const std::string& name ) {this->getOwnerCell()->getNet(name)->add(&node_);net_ = this->getOwnerCell()->getNet(name);}
 
-
   void  Term::setPosition  ( const Point& point ) { node_.setPosition(point); }
 
   void  Term::setPosition  ( int x, int y ) {node_.setPosition(Point(x,y)); }
+
+  Term* Term::fromXml ( Cell* cell, xmlTextReaderPtr reader )
+  {
+    Term* term = NULL;
+
+    string  Termname = xmlCharToString( xmlTextReaderGetAttribute( reader, (const xmlChar*)"name" ));
+    string  directionStr = xmlCharToString( xmlTextReaderGetAttribute( reader, (const xmlChar*)"direction" ));
+    Direction direction = Term::toDirection( directionStr );
+
+    int x = 0;
+    int y = 0;
+    xmlGetIntAttribute( reader, "x", x );
+    xmlGetIntAttribute( reader, "y", y );
+    if (not Termname.empty() ){
+      term = new Term( cell, Termname, direction );
+      term->setPosition(x,y);
+    }
+    return term;
+  }
 
 
 

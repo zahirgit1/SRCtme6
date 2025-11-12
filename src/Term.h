@@ -5,7 +5,7 @@
 #include <string>
 #include "Indentation.h"
 #include "Node.h"
-
+#include  <libxml/xmlreader.h>
 namespace Netlist {
 
   class Net;
@@ -36,6 +36,7 @@ namespace Netlist {
       inline Direction          getDirection () const;
       inline Point              getPosition  () const;
       inline Type               getType      () const;
+      static Term*              fromXml      ( Cell* , xmlTextReaderPtr );
 
               void  setNet       ( Net* );
               void  setNet       ( const std::string& );

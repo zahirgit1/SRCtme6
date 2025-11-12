@@ -6,7 +6,7 @@
 #include <vector>
 #include "Indentation.h"
 #include "Term.h"
-
+#include  <libxml/xmlreader.h>
 
 namespace Netlist {
 
@@ -26,6 +26,7 @@ namespace Netlist {
       Node*                     getNode       ( size_t ) const;
       const std::vector<Node*>& getNodes      () const;
       size_t                    getFreeNodeId () const;
+      static Net*               fromXml       ( Cell* , xmlTextReaderPtr );
 
       void  add    ( Node* );
       bool  remove ( Node* );

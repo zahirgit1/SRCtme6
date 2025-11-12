@@ -5,7 +5,8 @@
 #include  "Term.h"
 #include  "Net.h"
 #include  "Instance.h"
-#include  <libxml/xmlreader.h>
+#include "XmlUtil.h"
+
 
 namespace Netlist {
 
@@ -171,60 +172,202 @@ namespace Netlist {
 
 
   // Cell::toXml() à écrire ici...
-  void  Cell::toXml ( ostream& stream ) {
+  void  Cell::toXml ( ostream& stream )const {
      // Code of the toXml() method...
-      cout << "<?xml version=\"1.0\"?>" << endl;
-      cout << indent++<<"<cell name=\"" << getName() << "\">" << endl;
-      cout << indent++ <<"<terms>" << endl;
-      for ( vector<Term*>::iterator iterm=terms_.begin() ; iterm != terms_.end() ; ++iterm ) {
+      stream << "<?xml version=\"1.0\"?>" << endl;
+      stream << indent++<<"<cell name=\"" << getName() << "\">" << endl;
+      stream << indent++ <<"<terms>" << endl;
+      for ( vector<Term*>::const_iterator iterm=terms_.begin() ; iterm != terms_.end() ; ++iterm ) {
         Term * term = *iterm;
-          cout << indent <<"<term name=\"" << term->getName() << "\" direction=\"";
-          cout <<Term::toString( term->getDirection() )<< "\"/>"<< endl;
+          int x = term->getPosition().getX();
+          int y = term->getPosition().getY();
+          stream << indent <<"<term name=\"" << term->getName() << "\" direction=\"";
+          stream <<Term::toString( term->getDirection() );
+          stream << "\" x=\"" << x << "\" y=\"" << y << "\"/>"<< endl;
 
       }
-      cout << --indent<<"</terms>" << endl;
-      cout << indent++ <<"<instances>" << endl;
-      for ( vector<Instance*>::iterator iinst=instances_.begin() ; iinst != instances_.end() ; ++iinst ) {
+      stream << --indent<<"</terms>" << endl;
+      stream << indent++ <<"<instances>" << endl;
+      for ( vector<Instance*>::const_iterator iinst=instances_.begin() ; iinst != instances_.end() ; ++iinst ) {
         Instance* instance = *iinst;
           int x = instance->getPosition().getX();
           int y = instance->getPosition().getY();
-          cout << indent <<"<instance name=\"" << instance->getName();
-          cout << "\" mastercell=\"" << instance->getMasterCell()->getName() ;
-          cout << "\" x=\"" << x << "\" y=\"" << y <<
+          stream << indent <<"<instance name=\"" << instance->getName();
+          stream << "\" mastercell=\"" << instance->getMasterCell()->getName() ;
+          stream << "\" x=\"" << x << "\" y=\"" << y <<
           "\"/>"<< endl;
       }
-      cout << --indent <<"</instances>" << endl;
-      cout << indent++ <<"<nets>" << endl;
-      for ( vector<Net*>::iterator inet=nets_.begin() ; inet != nets_.end() ; ++inet) {
+      stream << --indent <<"</instances>" << endl;
+      stream << indent++ <<"<nets>" << endl;
+      for ( vector<Net*>::const_iterator inet=nets_.begin() ; inet != nets_.end() ; ++inet) {
           Net* net = *inet;
-          cout <<indent++<<"<net name=\"" << net->getName() << "\" type=\"";
-          cout << Term::toString( net->getType() ) << "\"/>"<< endl;
+          stream <<indent++<<"<net name=\"" << net->getName() << "\" type=\"";
+          stream << Term::toString( net->getType() ) << "\">"<< endl;
           for ( size_t i = 0 ; i < net->getNodes().size() ; ++i ) {
               Node* node = net->getNode(i);
               Term* term = node->getTerm();
               int x = node->getPosition().getX();
               int y = node->getPosition().getY();
               if(term->isExternal()){
-              cout << indent <<"<node term=\"" << term->getName() << 
-              "\" id=\"" << node->getId() ;
-              cout << "\" x=\"" << x << "\" y=\"" << y <<
+              stream << indent <<"<node term=\"" << term->getName() << 
+              "\" id=\"" << node->getId() <<
+              //cout << "\" x=\"" << x << "\" y=\"" << y <<
               "\"/>"<< endl;
               }
 
               if(term->isInternal()){
-              cout << indent <<"<node term=\"" << term->getName() << 
+              stream << indent <<"<node term=\"" << term->getName() << 
               "\" instance=\"" << term->getInstance()->getName()<<"\" id=\"" << node->getId() << 
-              "\" x=\"" << x << "\" y=\"" << y <<
+              //"\" x=\"" << x << "\" y=\"" << y <<
               "\"/>"<< endl;
               }
 
           }
-          cout <<--indent<<"</net>"<< endl;
+          stream <<--indent<<"</net>"<< endl;
       }
-      cout << --indent <<"</nets>" << endl;
-      cout << --indent<<"</cell>" << endl;
+      stream << --indent <<"</nets>" << endl;
+      stream << --indent<<"</cell>" << endl;
 
 
   }
+Cell* Cell::fromXml ( xmlTextReaderPtr reader )
+{
+  enum  State { Init           = 0
+              , BeginCell
+              , BeginTerms
+              , EndTerms
+              , BeginInstances
+              , EndInstances
+              , BeginNets
+              , EndNets
+              , EndCell
+              };
+
+  const xmlChar* cellTag      = xmlTextReaderConstString( reader, (const xmlChar*)"cell" );
+  const xmlChar* netsTag      = xmlTextReaderConstString( reader, (const xmlChar*)"nets" );
+  const xmlChar* termsTag     = xmlTextReaderConstString( reader, (const xmlChar*)"terms" );
+  const xmlChar* instancesTag = xmlTextReaderConstString( reader, (const xmlChar*)"instances" );
+
+  Cell* cell   = NULL;
+  State state  = Init;
+
+  while ( true ) {
+    int status = xmlTextReaderRead(reader);
+    if (status != 1) {
+      if (status != 0) {
+        cerr << "[ERROR] Cell::fromXml(): Unexpected termination of the XML parser." << endl;
+      }
+      break;
+    }
+
+    switch ( xmlTextReaderNodeType(reader) ) {
+      case XML_READER_TYPE_COMMENT:
+      case XML_READER_TYPE_WHITESPACE:
+      case XML_READER_TYPE_SIGNIFICANT_WHITESPACE:
+        continue;
+    }
+
+    const xmlChar* nodeName = xmlTextReaderConstLocalName( reader );
+
+    switch ( state ) {
+      case Init:
+        if (cellTag == nodeName) {
+          state = BeginCell;
+          string cellName = xmlCharToString( xmlTextReaderGetAttribute( reader, (const xmlChar*)"name" ) );
+          if (not cellName.empty()) {
+            cell = new Cell ( cellName );
+            state = BeginTerms;
+            continue;
+          }
+        }
+        break;
+      case BeginTerms:
+        if ( (nodeName == termsTag) and (xmlTextReaderNodeType(reader) == XML_READER_TYPE_ELEMENT) ) {
+          state = EndTerms;
+          continue;
+        }
+        break;
+      case EndTerms:
+        if ( (nodeName == termsTag) and (xmlTextReaderNodeType(reader) == XML_READER_TYPE_END_ELEMENT) ) {
+          state = BeginInstances;
+          continue;
+        } else {
+          if (Term::fromXml(cell,reader)) continue;
+        }
+        break;
+      case BeginInstances:
+        if ( (nodeName == instancesTag) and (xmlTextReaderNodeType(reader) == XML_READER_TYPE_ELEMENT) ) {
+          state = EndInstances;
+          continue;
+        }
+        break;
+      case EndInstances:
+        if ( (nodeName == instancesTag) and (xmlTextReaderNodeType(reader) == XML_READER_TYPE_END_ELEMENT) ) {
+          state = BeginNets;
+          continue;
+        } else {
+          if (Instance::fromXml(cell,reader)) continue;
+        }
+        break;
+      case BeginNets:
+        if ( (nodeName == netsTag) and (xmlTextReaderNodeType(reader) == XML_READER_TYPE_ELEMENT) ) {
+          state = EndNets;
+          continue;
+        }
+        break;
+      case EndNets:
+        if ( (nodeName == netsTag) and (xmlTextReaderNodeType(reader) == XML_READER_TYPE_END_ELEMENT) ) {
+          state = EndCell;
+          continue;
+        } else {
+          if (Net::fromXml(cell,reader)) continue;
+        }
+        break;
+      case EndCell:
+        if ( (nodeName == cellTag) and (xmlTextReaderNodeType(reader) == XML_READER_TYPE_END_ELEMENT) ) {
+          continue;
+        }
+        break;
+      default:
+        break;
+    }
+
+    cerr << "[ERROR] Cell::fromXml(): Unknown or misplaced tag <" << nodeName
+         << "> (line:" << xmlTextReaderGetParserLineNumber(reader) << ")." << endl;
+    break;
+  }
+
+  return cell;
+}
+Cell* Cell::load ( const string& cellName )
+{
+  string           cellFile = "./cells/" + cellName + ".xml";
+  xmlTextReaderPtr reader;
+
+  reader = xmlNewTextReaderFilename( cellFile.c_str() );
+  if (reader == NULL) {
+    cerr << "[ERROR] Cell::load() unable to open file <" << cellFile << ">." << endl;
+    return NULL;
+  }
+
+  Cell* cell = Cell::fromXml( reader );
+  xmlFreeTextReader( reader );
+
+  return cell;
+}
+void  Cell::save () const
+{
+  string  fileName   = getName() + ".xml";
+  fstream fileStream ( fileName.c_str(), ios_base::out|ios_base::trunc );
+  if (not fileStream.good()) {
+    cerr << "[ERROR] Cell::save() unable to open file <" << fileName << ">." << endl;
+    return;
+  }
+
+  cerr << "Saving <Cell " << getName() << "> in <" << fileName << ">" << endl;
+  toXml( fileStream );
+
+  fileStream.close();
+}
 
 }  // Netlist namespace.

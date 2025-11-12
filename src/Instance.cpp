@@ -5,6 +5,8 @@
 #include "Term.h"
 #include <cstdlib>
 #include  <libxml/xmlreader.h>
+#include "XmlUtil.h"
+
 namespace Netlist{
 using namespace std;
   Instance::Instance ( Cell* owner, Cell* model, const std::string& name ):
@@ -66,6 +68,20 @@ using namespace std;
   }
   void Instance::setPosition(const Point& point) {position_ = point;} 
   void Instance::setPosition(int x, int y) {position_ = Point(x,y);}
-
+  Instance* Instance::fromXml ( Cell* cell, xmlTextReaderPtr reader ) {
+    Instance* instance = NULL;
+    string instName = xmlCharToString( xmlTextReaderGetAttribute( reader, (const xmlChar*)"name" ) );
+    string masterCellName = xmlCharToString( xmlTextReaderGetAttribute( reader, (const xmlChar*)"mastercell" ) );
+    int x = 0;
+    int y = 0;
+    xmlGetIntAttribute( reader, "x", x );
+    xmlGetIntAttribute( reader, "y", y );
+    Cell* masterCell = Cell::find( masterCellName );
+    if (masterCell != NULL) {
+      instance = new Instance( cell, masterCell, instName );
+      instance->setPosition( x, y );
+    } 
+    return instance;
+  }
 
 }

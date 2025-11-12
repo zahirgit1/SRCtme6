@@ -4,6 +4,8 @@
 #include "Term.h"
 #include "Instance.h"
 #include "Cell.h"
+#include "XmlUtil.h"
+#include <string>
 //#pragma once
 namespace Netlist{
     
@@ -74,6 +76,41 @@ void Net::add(Node* node) {
     nodes_[id] = NULL;
     return true;
    }
+ Net* Net::fromXml ( Cell* cell , xmlTextReaderPtr reader )
+{
+  const xmlChar* netTag  = xmlTextReaderConstString( reader, (const xmlChar*)"net" );
+  const xmlChar* nodeTag = xmlTextReaderConstString( reader, (const xmlChar*)"node" );   
+  Net* net = NULL;
 
+  // Get net attributes
+  std::string netName = xmlCharToString( xmlTextReaderGetAttribute( reader, (const xmlChar*)"name" ) );
+  std::string typeStr = xmlCharToString( xmlTextReaderGetAttribute( reader, (const xmlChar*)"type" ) );
+  Term::Type type = Term::External;
+  if (typeStr == "Internal") type = Term::Internal;
+          
+  if (not netName.empty()) {
+    net = new Net(cell, netName, type);
+  }
+
+  // Process nodes until we hit the end of this net
+  while ( true ) {
+    int status = xmlTextReaderRead(reader);
+    if (status != 1) break;
+
+    const xmlChar* nodeName = xmlTextReaderConstLocalName( reader );
+    
+    // Check for end of net
+    if ((nodeName == netTag) && (xmlTextReaderNodeType(reader) == XML_READER_TYPE_END_ELEMENT)) {
+      break;
+    }
+
+    // Process node elements
+    if ((nodeName == nodeTag) && (xmlTextReaderNodeType(reader) == XML_READER_TYPE_ELEMENT)) {
+      Node::fromXml(net, reader);
+    }
+  }
+
+  return net;
+}
 }
 

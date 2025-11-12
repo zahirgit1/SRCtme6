@@ -5,8 +5,10 @@
 
 #include <string>
 #include <vector>
+#include  <libxml/xmlreader.h>
 #include "Indentation.h"
-
+#include <fstream>
+#include "XmlUtil.h"
 namespace Netlist {
 
   class Instance;
@@ -37,7 +39,10 @@ namespace Netlist {
                    void                    remove            ( Net* );
                    bool                    connect           ( const std::string& name, Net* net );
                    unsigned int            newNetId          ();
-                   void                    toXml             ( std::ostream& );
+      static       Cell*                   fromXml           ( xmlTextReaderPtr reader );
+      static       Cell*                   load              ( const std::string& cellName );
+                   void                    save              () const;
+                   void                    toXml             ( std::ostream& )const;
     // Declaration of the class...
 
     private:
