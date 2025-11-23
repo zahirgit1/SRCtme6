@@ -69,6 +69,11 @@ void Net::add(Node* node) {
     nodes_[id] = node;
   }
 }
+void Net::add(Line* line) {
+    if (line) {
+        lines_.push_back(line);
+    }
+   }
 
   bool    Net::remove (Node* node) { 
     size_t id= node->getId();
@@ -76,6 +81,20 @@ void Net::add(Node* node) {
     nodes_[id] = NULL;
     return true;
    }
+  bool    Net::remove (Line* line)  
+    {
+  if (line) {
+    for ( vector<Line*>::iterator il = lines_.begin()
+        ; il != lines_.end() ; ++il ) {
+      if (*il == line) {
+        lines_.erase( il );
+        return true;
+      }
+    }
+  }
+  return false;
+    }
+  
  Net* Net::fromXml ( Cell* cell , xmlTextReaderPtr reader )
 {
   const xmlChar* netTag  = xmlTextReaderConstString( reader, (const xmlChar*)"net" );

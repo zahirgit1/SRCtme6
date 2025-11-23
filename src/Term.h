@@ -49,12 +49,12 @@ namespace Netlist {
       Direction     direction_;
       Type          type_;
       Net*          net_;
-      Node          node_;
+      NodeTerm          node_;
   };
   inline bool               Term::isInternal   () const { return type_ == Internal; }
   inline bool               Term::isExternal   () const { return type_ == External; }
   inline const std::string& Term::getName      () const { return name_; }
-  inline Node*              Term::getNode      () { return &node_; }
+  inline NodeTerm*          Term::getNode      () { return &node_; }
   inline Net*               Term::getNet       () const { return net_; }
   inline Cell*              Term::getCell      () const { return (type_ == External) ? static_cast<Cell*>(owner_) : NULL; }
   inline Instance*          Term::getInstance  () const { return (type_ == Internal) ? static_cast<Instance*>(owner_) : NULL; }
