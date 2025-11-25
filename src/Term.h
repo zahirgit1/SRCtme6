@@ -28,7 +28,7 @@ namespace Netlist {
       inline bool               isInternal   () const;
       inline bool               isExternal   () const;
       inline const std::string& getName      () const;
-      inline Node*              getNode      ();
+      inline NodeTerm*              getNode      ();
       inline Net*               getNet       () const;
       inline Cell*              getCell      () const;
              Cell*              getOwnerCell () const;
@@ -37,7 +37,7 @@ namespace Netlist {
       inline Point              getPosition  () const;
       inline Type               getType      () const;
       static Term*              fromXml      ( Cell* , xmlTextReaderPtr );
-
+      void                      toXml        ( std::ostream&  ) const;
               void  setNet       ( Net* );
               void  setNet       ( const std::string& );
        inline void  setDirection ( Direction );

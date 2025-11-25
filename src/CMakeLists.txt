@@ -20,6 +20,8 @@
                                       Point.h
                                       Node.h
                                       Cell.h
+                                      Line.h
+                                      Symbol.h
                                       XmlUtil.h
                        )
 
@@ -30,11 +32,13 @@
                                       Point.cpp
                                       Node.cpp
                                       Cell.cpp
+                                      Line.cpp
+                                      Symbol.cpp
                                       Main.cpp
                                       XmlUtil.cpp
                        )
 
-        add_executable ( tme6       ${cpps} )
-   target_link_libraries(  tme6 ${LIBXML2_LIBRARIES}  )
-               install ( TARGETS      tme6         DESTINATION bin )
+        add_executable ( tme7       ${cpps} )
+   target_link_libraries(  tme7 ${LIBXML2_LIBRARIES}  )
+               install ( TARGETS      tme7         DESTINATION bin )
                install ( FILES        ${includes}  DESTINATION include )

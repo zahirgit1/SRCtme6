@@ -4,9 +4,11 @@
 #include "Term.h"
 #include "Instance.h"
 #include "Cell.h"
+#include <vector>
 #include "XmlUtil.h"
 #include <string>
 //#pragma once
+using namespace std;
 namespace Netlist{
     
   Net::Net(Cell* cell, const std::string& name, Term::Type type)
@@ -15,6 +17,7 @@ namespace Netlist{
     ,id_(cell->newNetId())
     ,type_(type)
     ,nodes_()
+    ,lines_()
    {
     cell->add(this);
    }
@@ -25,7 +28,13 @@ namespace Netlist{
         Node* node = *it;
         this->remove(node);
     }
+        for(std::vector<Line*>::iterator il = lines_.begin(); il != lines_.end(); ++il)
+    {
+        Line* line = *il;
+        this->remove(line);
+    }
     owner_->remove(this);
+
   }
 
 
@@ -75,14 +84,14 @@ void Net::add(Line* line) {
     }
    }
 
-  bool    Net::remove (Node* node) { 
-    size_t id= node->getId();
-    if (id >= nodes_.size() || nodes_[id] == NULL) return false;
-    nodes_[id] = NULL;
-    return true;
-   }
-  bool    Net::remove (Line* line)  
-    {
+bool    Net::remove (Node* node) { 
+  size_t id= node->getId();
+  if (id >= nodes_.size() || nodes_[id] == NULL) return false;
+  nodes_[id] = NULL;
+  return true;
+  }
+bool    Net::remove (Line* line)  
+  {
   if (line) {
     for ( vector<Line*>::iterator il = lines_.begin()
         ; il != lines_.end() ; ++il ) {
@@ -93,8 +102,15 @@ void Net::add(Line* line) {
     }
   }
   return false;
+  }
+  void Net::toXml ( std::ostream& stream ) const {
+    stream << indent++ << "<net name=\"" << name_ << "\" type=\""
+           << (type_ == Term::Internal ? "Internal" : "External") << "\">\n";
+    for ( vector<Node*>::const_iterator inode=nodes_.begin() ; inode != nodes_.end() ; ++inode) {
+      (*inode)->toXml( stream );
     }
-  
+    stream << --indent << "</net>\n";
+  }
  Net* Net::fromXml ( Cell* cell , xmlTextReaderPtr reader )
 {
   const xmlChar* netTag  = xmlTextReaderConstString( reader, (const xmlChar*)"net" );

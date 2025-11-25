@@ -84,7 +84,15 @@ Cell* Term::getOwnerCell () const {
   void  Term::setPosition  ( const Point& point ) { node_.setPosition(point); }
 
   void  Term::setPosition  ( int x, int y ) {node_.setPosition(Point(x,y)); }
-
+  void  Term::toXml ( ostream& stream ) const
+  {
+    stream << indent++ << "<term name=\"" << name_ << "\""
+           << " direction=\"" << toString(direction_) << "\""
+           << " x=\"" << getPosition().getX() << "\""
+           << " y=\"" << getPosition().getY() << "\""
+           << "/>\n";
+    stream << --indent;
+  }
   Term* Term::fromXml ( Cell* cell, xmlTextReaderPtr reader )
   {
     Term* term = NULL;

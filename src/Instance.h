@@ -30,6 +30,7 @@ namespace Netlist {
 
       bool  connect       ( const std::string&, Net* );
       static Instance*              fromXml      ( Cell* , xmlTextReaderPtr );
+      void  toXml         ( std::ostream& ) const;
       void  add           ( Term* );
       void  remove        ( Term* );
       void  setPosition   ( const Point& );

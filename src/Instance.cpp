@@ -68,6 +68,15 @@ using namespace std;
   }
   void Instance::setPosition(const Point& point) {position_ = point;} 
   void Instance::setPosition(int x, int y) {position_ = Point(x,y);}
+  void Instance::toXml ( ostream& stream ) const {
+    stream << indent++ << "<instance"
+           << " name=\"" << name_ << "\""
+           << " mastercell=\"" << masterCell_->getName() << "\""
+           << " x=\"" << position_.getX() << "\""
+           << " y=\"" << position_.getY() << "\""
+           << ">\n";
+    stream << --indent ;
+  }
   Instance* Instance::fromXml ( Cell* cell, xmlTextReaderPtr reader ) {
     Instance* instance = NULL;
     string instName = xmlCharToString( xmlTextReaderGetAttribute( reader, (const xmlChar*)"name" ) );

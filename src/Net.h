@@ -29,7 +29,7 @@ namespace Netlist {
       size_t                    getFreeNodeId () const;
       static Net*               fromXml       ( Cell* , xmlTextReaderPtr );
       inline std::vector<Line*>       getLines       () const;
-      void                      toXml         ( std::ostream& ) const;
+      void                      toXml         ( std::ostream& ) const ;
 
       void  add    ( Node* );
       void  add    ( Line* );
