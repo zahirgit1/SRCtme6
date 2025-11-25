@@ -1,26 +1,11 @@
-Question 1 : creation de la methode to XML du term dans le header et sa definiton dans le cpp.
-Inspire de la methode ToXml du Cell,
-En cas d'erreur il renvoie NULL.
-PS: j'ai du modifier le Cmakefile pour ajouter les include pour le fichier XmlUtil.
+Avant de commencer: Modification de Makelist pour ajouter tout les header et les fichiers cpp
+necessaire pour l'excution.
 
-Question 2 : creation de la methode to XML d'instance dans le header et sa definiton dans le cpp.
-Inspire de la methode ToXml du Cell,
-En cas d'erreur il renvoie NULL.
+Question 1 : Implementation de class Shape et ces derives : BoxShape EllipseShape ....
+dans TermShape rajout de la methode stringToAlign pour facilite le fromXml
+Implementation de toute les methodes de ces classes
 
-Question 3 : creation de la methode to XML du Net dans le header et sa definiton dans le cpp.
-Inspire de la methode ToXml du Cell,
-Vu que on accede les Nodes du net on va proceder similerement que dans la methode Toxml du Cell avec des cases 
-pour verifier le debut et la fin d'un Node. je me suis un peu fait aider sur cette partie la.
+Question2 :Implementation de la class Symbol Et test avec le Main pour un premier TermShape
 
-on fait appel a la methode Toxml du Node pour faire les connexion entre les Terms et les Net
-En cas d'erreur il renvoie NULL.
-
-Question 4 : creation de la methode to XML du node dans le header et sa definiton dans le cpp.
- j'ai pris en Compte si le Term appartenait a une instance ou une cell pour faire les connect correctement
- (methode connect de l'instance ou de cell)
-
- question 5: j'ai du modifier un peu le Toxml pour avoir le meme format (le format demande dans le TME45 etait different de celui la)
- j'ai ajoute la methode save de cell dans le main puis j'ai compare avec la commande diff -w
- Resultat :1d0
-< <?xml version="1.0"?>
-tout est bon !
+Question3: Modification de la methode SetPostion d'instance en rajoutant une translation 
+de tout les positions de term pour les instances(utilisant la methode translate de la class Point)

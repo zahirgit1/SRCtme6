@@ -77,21 +77,29 @@ Cell* Term::getOwnerCell () const {
     return NULL;
   }
 
-  void  Term::setNet       ( Net* net ) {net->add(&node_);net_ = net;}
+  void  Term::setNet       ( Net* net ) {
+    if (net->getCell() !=   getOwnerCell() )
+    {
+      std::cerr << "[ERROR] Term  and net dont belong to the same cell" << std::endl;
+      return;
+    }
+    net_ = net;
+    net->add(&node_);
+  }
 
-  void  Term::setNet       ( const std::string& name ) {this->getOwnerCell()->getNet(name)->add(&node_);net_ = this->getOwnerCell()->getNet(name);}
+  void  Term::setNet       ( const std::string& name ) {setNet( getOwnerCell()->getNet(name) ); }
 
   void  Term::setPosition  ( const Point& point ) { node_.setPosition(point); }
 
   void  Term::setPosition  ( int x, int y ) {node_.setPosition(Point(x,y)); }
   void  Term::toXml ( ostream& stream ) const
   {
-    stream << indent++ << "<term name=\"" << name_ << "\""
+    stream << indent << "<term name=\"" << name_ << "\""
            << " direction=\"" << toString(direction_) << "\""
            << " x=\"" << getPosition().getX() << "\""
            << " y=\"" << getPosition().getY() << "\""
            << "/>\n";
-    stream << --indent;
+ 
   }
   Term* Term::fromXml ( Cell* cell, xmlTextReaderPtr reader )
   {

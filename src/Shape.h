@@ -1,93 +1,108 @@
 #ifndef NETLIST_SHAPE_H
 #define NETLIST_SHAPE_H
 
+#include "Box.h"
 #include <string>
 #include <ostream>
-#include <libxml/xmlreader.h> // for xmlTextReaderPtr
+#include <libxml/xmlreader.h>
 
-class Box;
-class Term;
-class Symbol;
+namespace Netlist {
 
-class Shape {
-    public :
-        Shape ( Symbol * );
-        virtual ~ Shape ();
-        inline Symbol * getSymbol () const ;
-        virtual void toXml ( std::ostream& stream ) const = 0;
-        virtual Box getBoundingBox () const = 0;
+  class Term;
+  class Symbol;
 
-        static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
+  class Shape {
+      public :
+          Shape ( Symbol * );
+          virtual ~ Shape ();
+          inline Symbol * getSymbol () const { return owner_ ; };
+          virtual void toXml ( std::ostream& stream ) const = 0;
+          virtual Box getBoundingBox () const = 0;
 
-    private :
-        Symbol* owner_ ;
-};
+          static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
 
-class BoxShape : public Shape {
-    public :
-        BoxShape ( Symbol* ,const Box& );
-        BoxShape ( Symbol* ,int x1 , int y1 , int x2 , int y2 );
-        ~ BoxShape ();
-        Box getBoundingBox () const ;
-        void toXml ( std::ostream& stream ) const ;
+      private :
+          Symbol* owner_ ;
+  };
 
-        
-        static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
+  class BoxShape : public Shape {
+      public :
+          BoxShape ( Symbol* ,const Box& );
+          BoxShape ( Symbol* ,int x1 , int y1 , int x2 , int y2 );
+          ~ BoxShape ();
+          Box getBoundingBox () const ;
+          void toXml ( std::ostream& stream ) const ;
 
-    private :
-        Box box_ ;
-};
+          static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
 
-class EllipseShape : public Shape {
-    public :
-        EllipseShape ( Symbol* ,const Box&  );
-        EllipseShape ( Symbol* ,int x1 , int y1 , int x2 , int y2 );
-        ~ EllipseShape ();
-        Box getBoundingBox () const ;
-        void toXml ( std::ostream& stream ) const ;
+      private :
+          Box box_ ;
+  };
 
-        static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
+  class EllipseShape : public Shape {
+      public :
+          EllipseShape ( Symbol* ,const Box&  );
+          EllipseShape ( Symbol* ,int x1 , int y1 , int x2 , int y2 );
+          ~ EllipseShape ();
+          Box getBoundingBox () const ;
+          void toXml ( std::ostream& stream ) const ;
 
-    private :
-        Box box_ ;
-};
+          static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
 
-class Arcshape : public Shape {
-    public :
-        Arcshape ( Symbol* , int x1 , int y1 , int x2 , int y2 , int start, int span );
-        ~ Arcshape ();
-        Box getBoundingBox () const ;
-        void toXml ( std::ostream& stream ) const ;
+      private :
+          Box box_ ;
+  };
 
-        static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
+  class ArcShape : public Shape {
+      public :
+          ArcShape ( Symbol* , int x1 , int y1 , int x2 , int y2 , int start, int span );
+          ~ ArcShape ();
+          Box getBoundingBox () const ;
+          void toXml ( std::ostream& stream ) const ;
 
-    private :
-        Box box_ ;
-        int span_ , start_ ;
-};
+          static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
 
-class TermShape : public Shape {
-    public :
-        enum NameAlign { TopLeft=1, TopRight, BottomLeft, BottomRight };
+      private :
+          Box box_ ;
+          int span_ , start_ ;
+  };
 
-        TermShape ( Symbol* , std::string name , int x , int y );
-        ~TermShape ();
-        Box getBoundingBox () const ;
-        void toXml ( std::ostream& stream ) const ;
-        inline Term * getTerm () const ;
-        inline int getX () const{ return x_ ; } ;
-        inline int getY () const { return y_ ; }
+  class TermShape : public Shape {
+      public :
+          enum NameAlign { TopLeft=1, TopRight, BottomLeft, BottomRight };
 
-        static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
+          TermShape ( Symbol* , std::string name , int x , int y , NameAlign align = TopLeft );
+          ~TermShape ();
+          Box getBoundingBox () const ;
+          void toXml ( std::ostream& stream ) const ;
+          inline Term * getTerm () const{ return term_ ; } ;
+          inline int getX () const{ return x_ ; } ;
+          inline int getY () const { return y_ ; };
 
-    private :
-        Term * term_ ;
-        int x_ , y_ ;
-        NameAlign align_ ;
+          static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
+          static NameAlign stringToAlign( const std::string& s );
+      private :
+          Term * term_ ;
+          int x_ , y_ ;
+          NameAlign align_ ;
 
-};
+  };
 
-        inline Symbol* Shape::getSymbol () const { return owner_ ; }
-        inline Term* TermShape::getTerm () const { return term_ ; }
+  class LineShape : public Shape {
+      public :        
+          LineShape ( Symbol* , int x1 , int y1 , int x2 , int y2 );
+          ~ LineShape ();
+          inline int getX1 () const{ return x1_ ; } ;
+          inline int getX2 () const{ return x2_ ; } ;
+          inline int getY1 () const{ return y1_ ; } ;
+          inline int getY2 () const{ return y2_ ; } ;
+          Box getBoundingBox () const ;
+          void toXml ( std::ostream& stream ) const ;
+          static Shape* fromXml( Symbol* owner, xmlTextReaderPtr reader );
+      private :
+          int x1_, y1_, x2_, y2_;
+  };
+
+}  // namespace Netlist
 
 #endif // NETLIST_SHAPE_H

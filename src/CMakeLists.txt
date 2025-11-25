@@ -21,6 +21,8 @@
                                       Node.h
                                       Cell.h
                                       Line.h
+                                      Box.h
+                                      Shape.h
                                       Symbol.h
                                       XmlUtil.h
                        )
@@ -33,6 +35,8 @@
                                       Node.cpp
                                       Cell.cpp
                                       Line.cpp
+                                      Box.cpp
+                                      Shape.cpp
                                       Symbol.cpp
                                       Main.cpp
                                       XmlUtil.cpp

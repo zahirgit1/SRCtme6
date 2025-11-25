@@ -16,13 +16,12 @@ using namespace std;
   terms_(),
   position_()
   {
-    owner->add(this);
-    std::vector<Term*> terms = model->getTerms();  
-    for (std::vector<Term*>::iterator it = terms.begin(); it != terms.end(); ++it)
+    const std::vector<Term*> terms = model->getTerms();  
+    for (std::vector<Term*>::const_iterator it = terms.begin(); it != terms.end(); ++it)
     {
-        Term* term = *it;
-        new Term(this,term);
+        new Term(this,*it);
     }
+        owner->add(this);
   }
   Instance::~Instance () {
     while ( not terms_    .empty() ) delete *terms_    .begin();
@@ -66,16 +65,23 @@ using namespace std;
       }
     }
   }
-  void Instance::setPosition(const Point& point) {position_ = point;} 
-  void Instance::setPosition(int x, int y) {position_ = Point(x,y);}
+  void Instance::setPosition(const Point& point) {position_ = point;
+  for ( vector<Term*>::iterator iterm=terms_.begin() ; iterm != terms_.end() ; ++iterm ) {
+      (*iterm)->setPosition((*iterm)->getPosition().translate(point));
+    }
+  }
+  void Instance::setPosition(int x, int y) {position_ = Point(x,y);
+  for ( vector<Term*>::iterator iterm=terms_.begin() ; iterm != terms_.end() ; ++iterm ) {
+      (*iterm)->setPosition(((*iterm)->getPosition()).translate(x,y));
+    }
+  }
   void Instance::toXml ( ostream& stream ) const {
-    stream << indent++ << "<instance"
+    stream << indent << "<instance"
            << " name=\"" << name_ << "\""
            << " mastercell=\"" << masterCell_->getName() << "\""
            << " x=\"" << position_.getX() << "\""
            << " y=\"" << position_.getY() << "\""
            << ">\n";
-    stream << --indent ;
   }
   Instance* Instance::fromXml ( Cell* cell, xmlTextReaderPtr reader ) {
     Instance* instance = NULL;

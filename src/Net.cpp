@@ -2,6 +2,7 @@
 #include<string>
 #include "Net.h"
 #include "Term.h"
+#include "Line.h"
 #include "Instance.h"
 #include "Cell.h"
 #include <vector>
@@ -107,14 +108,20 @@ bool    Net::remove (Line* line)
     stream << indent++ << "<net name=\"" << name_ << "\" type=\""
            << (type_ == Term::Internal ? "Internal" : "External") << "\">\n";
     for ( vector<Node*>::const_iterator inode=nodes_.begin() ; inode != nodes_.end() ; ++inode) {
-      (*inode)->toXml( stream );
+      Node* node = *inode;
+      if (node) node->toXml( stream );
+    }
+    for ( vector<Line*>::const_iterator iline=lines_.begin() ; iline != lines_.end() ; ++iline) {
+      Line* line = *iline;
+      if (line) line->toXml( stream );
     }
     stream << --indent << "</net>\n";
   }
  Net* Net::fromXml ( Cell* cell , xmlTextReaderPtr reader )
 {
   const xmlChar* netTag  = xmlTextReaderConstString( reader, (const xmlChar*)"net" );
-  const xmlChar* nodeTag = xmlTextReaderConstString( reader, (const xmlChar*)"node" );   
+  const xmlChar* nodeTag = xmlTextReaderConstString( reader, (const xmlChar*)"node" ); 
+  const xmlChar* lineTag = xmlTextReaderConstString( reader, (const xmlChar*)"line" );  
   Net* net = NULL;
 
   // Get net attributes
@@ -142,6 +149,8 @@ bool    Net::remove (Line* line)
     // Process node elements
     if ((nodeName == nodeTag) && (xmlTextReaderNodeType(reader) == XML_READER_TYPE_ELEMENT)) {
       Node::fromXml(net, reader);
+    } else if ((nodeName == lineTag) && (xmlTextReaderNodeType(reader) == XML_READER_TYPE_ELEMENT)) {
+      Line::fromXml(net, reader);
     }
   }
 
