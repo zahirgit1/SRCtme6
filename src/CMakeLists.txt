@@ -32,11 +32,11 @@
                     set( mocIncludes  SaveCellDialog.h
                                       CellWidget.h
                                       CellViewer.h
-                                      OpenCellDialog.h
-                                      InstancesWidget.h
-                                      InstancesModel.h
-                                      CellsLib.h
-                                      CellsModel.h
+                                      #OpenCellDialog.h
+                                      #InstancesWidget.h
+                                      #InstancesModel.h
+                                      #CellsLib.h
+                                      #CellsModel.h
                        )
 
                     set( cpps         Indentation.cpp
@@ -54,11 +54,11 @@
                                       SaveCellDialog.cpp
                                       CellWidget.cpp
                                       CellViewer.cpp
-                                      OpenCellDialog.cpp
-                                      InstancesWidget.cpp
-                                      InstancesModel.cpp
-                                      CellsLib.cpp
-                                      CellsModel.cpp
+                                      #OpenCellDialog.cpp
+                                      #InstancesWidget.cpp
+                                      #InstancesModel.cpp
+                                      #CellsLib.cpp
+                                      #CellsModel.cpp
                                       Main.cpp
                        )
 
