@@ -8,7 +8,9 @@
 //#include "InstancesModel.h"
 //#include "InstancesWidget.h"
 #include "SaveCellDialog.h"
-#include "OpenCellDialog.h
+#include "OpenCellDialog.h"
+
+using namespace Netlist;
 class CellViewer : public QMainWindow {
     Q_OBJECT;
   public:
@@ -29,3 +31,4 @@ class CellViewer : public QMainWindow {
     SaveCellDialog*  saveCellDialog_;
     OpenCellDialog*  openCellDialog_;
 };
+#endif // NETLIST_CELL_VIEWER_H // NETLIST_CELL_VIEWER_H

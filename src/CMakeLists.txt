@@ -32,7 +32,7 @@
                     set( mocIncludes  SaveCellDialog.h
                                       CellWidget.h
                                       CellViewer.h
-                                      #OpenCellDialog.h
+                                      OpenCellDialog.h
                                       #InstancesWidget.h
                                       #InstancesModel.h
                                       #CellsLib.h
@@ -54,7 +54,7 @@
                                       SaveCellDialog.cpp
                                       CellWidget.cpp
                                       CellViewer.cpp
-                                      #OpenCellDialog.cpp
+                                      OpenCellDialog.cpp
                                       #InstancesWidget.cpp
                                       #InstancesModel.cpp
                                       #CellsLib.cpp

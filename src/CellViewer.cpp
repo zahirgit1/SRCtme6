@@ -1,4 +1,9 @@
+#include <QMenu>
+#include <QAction>
+#include <QMenuBar>
+#include <QWidget>
 #include "CellViewer.h"
+using namespace Netlist;
     CellViewer :: CellViewer ( QWidget * parent )
         : QMainWindow (parent)
         , cellWidget_ (NULL)
