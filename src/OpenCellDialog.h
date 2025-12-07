@@ -12,7 +12,7 @@ namespace Netlist{
         Q_OBJECT;
     public:
                             OpenCellDialog( QWidget* parent=NULL );
-                std::string run();
+        std::string         run();
         const   QString     getCellName() const;
         void                setCellName ( const QString& );
     protected:

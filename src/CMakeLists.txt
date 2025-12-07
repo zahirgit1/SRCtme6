@@ -33,10 +33,10 @@
                                       CellWidget.h
                                       CellViewer.h
                                       OpenCellDialog.h
-                                      #InstancesWidget.h
-                                      #InstancesModel.h
-                                      #CellsLib.h
-                                      #CellsModel.h
+                                      InstancesWidget.h
+                                      InstancesModel.h
+                                      CellsLib.h
+                                      CellsModel.h
                        )
 
                     set( cpps         Indentation.cpp
@@ -55,10 +55,10 @@
                                       CellWidget.cpp
                                       CellViewer.cpp
                                       OpenCellDialog.cpp
-                                      #InstancesWidget.cpp
-                                      #InstancesModel.cpp
-                                      #CellsLib.cpp
-                                      #CellsModel.cpp
+                                      InstancesWidget.cpp
+                                      InstancesModel.cpp
+                                      CellsLib.cpp
+                                      CellsModel.cpp
                                       Main.cpp
                        )
 
