@@ -45,7 +45,7 @@ using namespace Netlist;
         fileMenu -> addAction ( action );
         connect ( action , SIGNAL (triggered()) ,this ,SLOT(close())); 
 
-        //fileMenu = menuBar()->addMenu ( "&Chargement" );
+        fileMenu = menuBar()->addMenu ( "&Chargement" );
         action = new QAction ( "&Cells", this );
         action->setStatusTip( "Open the cell" );
         action->setShortcut ( QKeySequence ("CTRL+C") );
